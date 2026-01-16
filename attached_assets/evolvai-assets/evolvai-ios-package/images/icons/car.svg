@@ -1,0 +1,21 @@
+<svg width="48" height="48" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="grad-car" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#3AA0FF;stop-opacity:0.3" />
+      <stop offset="100%" style="stop-color:#E13EFF;stop-opacity:0.3" />
+    </linearGradient>
+  </defs>
+  <circle cx="24" cy="24" r="22" stroke="url(#grad-car)" stroke-width="0.5" opacity="0.15"/>
+  <!-- Van front outline - modern, sharp edges -->
+  <path d="M 10 28 L 10 22 C 10 20 11 18 13 17 L 16 14 L 32 14 L 35 17 C 37 18 38 20 38 22 L 38 28" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Windshield -->
+  <path d="M 16 14 L 18 20 L 30 20 L 32 14" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- LED-style headlight streaks (modern) -->
+  <path d="M 14 24 L 17 24" stroke="white" stroke-width="2.5" stroke-linecap="round" opacity="0.9"/>
+  <path d="M 14 26 L 16 26" stroke="white" stroke-width="1.5" stroke-linecap="round" opacity="0.6"/>
+  <path d="M 31 24 L 34 24" stroke="white" stroke-width="2.5" stroke-linecap="round" opacity="0.9"/>
+  <path d="M 32 26 L 34 26" stroke="white" stroke-width="1.5" stroke-linecap="round" opacity="0.6"/>
+  <!-- Grille detail -->
+  <line x1="22" y1="28" x2="22" y2="30" stroke="white" stroke-width="1.5" opacity="0.5" stroke-linecap="round"/>
+  <line x1="26" y1="28" x2="26" y2="30" stroke="white" stroke-width="1.5" opacity="0.5" stroke-linecap="round"/>
+</svg>

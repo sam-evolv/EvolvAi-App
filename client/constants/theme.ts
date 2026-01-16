@@ -1,31 +1,57 @@
 import { Platform } from "react-native";
 
-const tintColorLight = "#007AFF";
-const tintColorDark = "#0A84FF";
+const evoBlack = "#0A0A0B";
+const evoGraphite = "#1A1B1F";
+const evoPurple = "#7A3CF0";
+const evoBlue = "#3AA0FF";
+const evoLilac = "#E9E3FF";
+const evoText = "#EDEEF2";
+const evoTextSecondary = "#9CA3AF";
 
 export const Colors = {
   light: {
     text: "#11181C",
+    textSecondary: "#64748B",
     buttonText: "#FFFFFF",
     tabIconDefault: "#687076",
-    tabIconSelected: tintColorLight,
-    link: "#007AFF",
-    backgroundRoot: "#FFFFFF", // Elevation 0
-    backgroundDefault: "#F2F2F2", // Elevation 1
-    backgroundSecondary: "#E6E6E6", // Elevation 2
-    backgroundTertiary: "#D9D9D9", // Elevation 3
+    tabIconSelected: evoPurple,
+    link: evoPurple,
+    accent: evoBlue,
+    success: "#10B981",
+    backgroundRoot: "#FFFFFF",
+    backgroundDefault: "#F8FAFC",
+    backgroundSecondary: "#F1F5F9",
+    backgroundTertiary: "#E2E8F0",
+    border: "#E2E8F0",
+    cardBorder: "rgba(122, 60, 240, 0.15)",
   },
   dark: {
-    text: "#ECEDEE",
+    text: evoText,
+    textSecondary: evoTextSecondary,
     buttonText: "#FFFFFF",
-    tabIconDefault: "#9BA1A6",
-    tabIconSelected: tintColorDark,
-    link: "#0A84FF",
-    backgroundRoot: "#1F2123", // Elevation 0
-    backgroundDefault: "#2A2C2E", // Elevation 1
-    backgroundSecondary: "#353739", // Elevation 2
-    backgroundTertiary: "#404244", // Elevation 3
+    tabIconDefault: "#6B7280",
+    tabIconSelected: evoPurple,
+    link: evoPurple,
+    accent: evoBlue,
+    success: "#10B981",
+    backgroundRoot: evoBlack,
+    backgroundDefault: evoGraphite,
+    backgroundSecondary: "#252629",
+    backgroundTertiary: "#2F3035",
+    border: "rgba(255, 255, 255, 0.1)",
+    cardBorder: "rgba(122, 60, 240, 0.2)",
   },
+};
+
+export const BrandColors = {
+  purple: evoPurple,
+  blue: evoBlue,
+  lilac: evoLilac,
+  black: evoBlack,
+  graphite: evoGraphite,
+  neonCyan: "#00D4FF",
+  neonMagenta: "#FF00FF",
+  neonPink: "#F20089",
 };
 
 export const Spacing = {
@@ -38,18 +64,19 @@ export const Spacing = {
   "3xl": 32,
   "4xl": 40,
   "5xl": 48,
-  inputHeight: 48,
-  buttonHeight: 52,
+  "6xl": 64,
+  inputHeight: 52,
+  buttonHeight: 56,
 };
 
 export const BorderRadius = {
   xs: 8,
   sm: 12,
-  md: 18,
-  lg: 24,
-  xl: 30,
-  "2xl": 40,
-  "3xl": 50,
+  md: 16,
+  lg: 20,
+  xl: 24,
+  "2xl": 32,
+  "3xl": 40,
   full: 9999,
 };
 
@@ -84,6 +111,11 @@ export const Typography = {
     lineHeight: 20,
     fontWeight: "400" as const,
   },
+  caption: {
+    fontSize: 12,
+    lineHeight: 16,
+    fontWeight: "500" as const,
+  },
   link: {
     fontSize: 16,
     lineHeight: 24,
@@ -91,15 +123,35 @@ export const Typography = {
   },
 };
 
+export const Shadows = {
+  small: {
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 4,
+    elevation: 2,
+  },
+  medium: {
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.15,
+    shadowRadius: 8,
+    elevation: 4,
+  },
+  glow: {
+    shadowColor: evoPurple,
+    shadowOffset: { width: 0, height: 0 },
+    shadowOpacity: 0.4,
+    shadowRadius: 20,
+    elevation: 8,
+  },
+};
+
 export const Fonts = Platform.select({
   ios: {
-    /** iOS `UIFontDescriptorSystemDesignDefault` */
     sans: "system-ui",
-    /** iOS `UIFontDescriptorSystemDesignSerif` */
     serif: "ui-serif",
-    /** iOS `UIFontDescriptorSystemDesignRounded` */
     rounded: "ui-rounded",
-    /** iOS `UIFontDescriptorSystemDesignMonospaced` */
     mono: "ui-monospace",
   },
   default: {

@@ -1,0 +1,22 @@
+<svg width="48" height="48" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="grad-dancer" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#3AA0FF;stop-opacity:0.3" />
+      <stop offset="100%" style="stop-color:#E13EFF;stop-opacity:0.3" />
+    </linearGradient>
+  </defs>
+  <circle cx="24" cy="24" r="22" stroke="url(#grad-dancer)" stroke-width="0.5" opacity="0.15"/>
+  <!-- Elegant figure from two flowing strokes - kinetic balance -->
+  <circle cx="24" cy="12" r="2.5" stroke="white" stroke-width="1.8"/>
+  <!-- Left flowing curve (arm/body) -->
+  <path d="M 22 14 Q 18 18 16 24 Q 15 28 14 34" stroke="white" stroke-width="1.8" stroke-linecap="round" fill="none"/>
+  <!-- Right flowing curve (arm/body) -->
+  <path d="M 26 14 Q 30 18 32 24 Q 33 28 34 34" stroke="white" stroke-width="1.8" stroke-linecap="round" fill="none"/>
+  <!-- Extended arm -->
+  <path d="M 22 20 Q 14 18 10 20" stroke="white" stroke-width="1.8" stroke-linecap="round" fill="none"/>
+  <!-- Extended leg -->
+  <path d="M 30 28 Q 36 30 38 34" stroke="white" stroke-width="1.8" stroke-linecap="round" fill="none"/>
+  <!-- Motion lines for kinetic energy -->
+  <path d="M 12 22 L 8 24" stroke="white" stroke-width="1" opacity="0.4" stroke-linecap="round"/>
+  <path d="M 36 32 L 40 34" stroke="white" stroke-width="1" opacity="0.4" stroke-linecap="round"/>
+</svg>

@@ -1,0 +1,22 @@
+<svg width="48" height="48" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="grad-dog" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#3AA0FF;stop-opacity:0.3" />
+      <stop offset="100%" style="stop-color:#E13EFF;stop-opacity:0.3" />
+    </linearGradient>
+  </defs>
+  <!-- Constellation-style pawprint with 5 nodes connected by arcs -->
+  <circle cx="24" cy="24" r="22" stroke="url(#grad-dog)" stroke-width="0.5" opacity="0.15"/>
+  <!-- Main pad (center) -->
+  <circle cx="24" cy="28" r="4" stroke="white" stroke-width="1.8" stroke-linecap="round"/>
+  <!-- Four toe pads arranged in arc -->
+  <circle cx="16" cy="20" r="2.5" stroke="white" stroke-width="1.8" stroke-linecap="round"/>
+  <circle cx="22" cy="17" r="2.5" stroke="white" stroke-width="1.8" stroke-linecap="round"/>
+  <circle cx="26" cy="17" r="2.5" stroke="white" stroke-width="1.8" stroke-linecap="round"/>
+  <circle cx="32" cy="20" r="2.5" stroke="white" stroke-width="1.8" stroke-linecap="round"/>
+  <!-- Connecting arcs (constellation style) -->
+  <path d="M 18 22 Q 20 24 22 26" stroke="white" stroke-width="1" opacity="0.4" stroke-linecap="round"/>
+  <path d="M 22 20 L 24 24" stroke="white" stroke-width="1" opacity="0.4" stroke-linecap="round"/>
+  <path d="M 26 20 L 26 24" stroke="white" stroke-width="1" opacity="0.4" stroke-linecap="round"/>
+  <path d="M 30 22 Q 28 24 26 26" stroke="white" stroke-width="1" opacity="0.4" stroke-linecap="round"/>
+</svg>

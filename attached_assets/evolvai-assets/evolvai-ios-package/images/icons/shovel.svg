@@ -1,0 +1,17 @@
+<svg width="48" height="48" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="grad-shovel" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#3AA0FF;stop-opacity:0.3" />
+      <stop offset="100%" style="stop-color:#E13EFF;stop-opacity:0.3" />
+    </linearGradient>
+  </defs>
+  <circle cx="24" cy="24" r="22" stroke="url(#grad-shovel)" stroke-width="0.5" opacity="0.15"/>
+  <!-- Geometric mound - layered triangles representing material -->
+  <path d="M 12 30 L 18 22 L 24 26 L 30 20 L 36 30 Z" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Material layers -->
+  <path d="M 15 28 L 20 24 L 25 26 L 30 23 L 33 28" stroke="white" stroke-width="1.5" opacity="0.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 18 30 L 22 27 L 26 28 L 30 26" stroke="white" stroke-width="1.2" opacity="0.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Scoop tool -->
+  <path d="M 28 16 L 32 12" stroke="white" stroke-width="1.8" stroke-linecap="round"/>
+  <path d="M 26 18 L 28 16 L 32 18" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
