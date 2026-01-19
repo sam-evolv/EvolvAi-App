@@ -8,9 +8,26 @@
     "scheme": "evolvai",
     "userInterfaceStyle": "automatic",
     "newArchEnabled": true,
+    "description": "EvolvAi builds stunning websites and booking systems for Irish businesses in just 7 days. Get a custom website with integrated payments, scheduling, and customer management - all without the wait.",
+    "githubUrl": "https://github.com/sam-evolv/EvolvAi-App",
+    "primaryColor": "#7A3CF0",
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "ie.evolvai.app"
+      "bundleIdentifier": "ie.evolvai.app",
+      "buildNumber": "1",
+      "deploymentTarget": "14.0",
+      "infoPlist": {
+        "NSCameraUsageDescription": "EvolvAi may use the camera to capture images for your website.",
+        "NSPhotoLibraryUsageDescription": "EvolvAi may access your photos to add images to your website.",
+        "CFBundleAllowMixedLocalizations": true,
+        "ITSAppUsesNonExemptEncryption": false
+      },
+      "privacyManifests": {
+        "NSPrivacyAccessedAPITypes": []
+      },
+      "config": {
+        "usesNonExemptEncryption": false
+      }
     },
     "android": {
       "adaptiveIcon": {
@@ -20,12 +37,19 @@
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
       "edgeToEdgeEnabled": true,
-      "predictiveBackGestureEnabled": false,
-      "package": "ie.evolvai.app"
+      "predictiveBackGestureEnabled": true,
+      "package": "ie.evolvai.app",
+      "versionCode": 1,
+      "permissions": []
     },
     "web": {
       "output": "single",
-      "favicon": "./assets/images/favicon.png"
+      "favicon": "./assets/images/favicon.png",
+      "name": "EvolvAi - Websites in 7 Days",
+      "shortName": "EvolvAi",
+      "description": "Custom websites and booking systems for Irish businesses",
+      "themeColor": "#7A3CF0",
+      "backgroundColor": "#0A0A0B"
     },
     "plugins": [
       [
@@ -40,10 +64,29 @@
           }
         }
       ],
-      "expo-web-browser"
+      "expo-web-browser",
+      [
+        "expo-font",
+        {
+          "fonts": []
+        }
+      ]
     ],
     "experiments": {
       "reactCompiler": true
+    },
+    "extra": {
+      "eas": {
+        "projectId": "your-project-id"
+      }
+    },
+    "owner": "evolvai",
+    "runtimeVersion": {
+      "policy": "appVersion"
+    },
+    "updates": {
+      "url": "https://u.expo.dev/your-project-id",
+      "fallbackToCacheTimeout": 0
     }
   }
 }
