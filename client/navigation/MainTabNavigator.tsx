@@ -3,13 +3,14 @@ import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
 import { Feather } from "@expo/vector-icons";
 import { BlurView } from "expo-blur";
 import { Platform, StyleSheet, View } from "react-native";
+import { LinearGradient } from "expo-linear-gradient";
 
 import HomeStackNavigator from "@/navigation/HomeStackNavigator";
 import PortfolioStackNavigator from "@/navigation/PortfolioStackNavigator";
 import GetStartedStackNavigator from "@/navigation/GetStartedStackNavigator";
 import MoreStackNavigator from "@/navigation/MoreStackNavigator";
 import { useTheme } from "@/hooks/useTheme";
-import { BrandColors, BorderRadius } from "@/constants/theme";
+import { BrandColors, BorderRadius, Shadows, Spacing } from "@/constants/theme";
 
 export type MainTabParamList = {
   HomeTab: undefined;
@@ -28,24 +29,42 @@ export default function MainTabNavigator() {
       initialRouteName="HomeTab"
       screenOptions={{
         tabBarActiveTintColor: BrandColors.purple,
-        tabBarInactiveTintColor: theme.tabIconDefault,
+        tabBarInactiveTintColor: isDark ? "#52525B" : "#94A3B8",
         tabBarStyle: {
           position: "absolute",
+          bottom: Platform.OS === "ios" ? 0 : 0,
+          left: 0,
+          right: 0,
           backgroundColor: Platform.select({
             ios: "transparent",
-            android: theme.backgroundRoot,
+            android: isDark ? "rgba(8, 8, 10, 0.95)" : "rgba(255, 255, 255, 0.95)",
           }),
-          borderTopWidth: 0,
+          borderTopWidth: StyleSheet.hairlineWidth,
+          borderTopColor: isDark ? "rgba(255, 255, 255, 0.06)" : "rgba(0, 0, 0, 0.06)",
           elevation: 0,
+          height: Platform.OS === "ios" ? 88 : 64,
+          paddingTop: 4,
         },
         tabBarBackground: () =>
           Platform.OS === "ios" ? (
             <BlurView
-              intensity={100}
+              intensity={isDark ? 80 : 90}
               tint={isDark ? "dark" : "light"}
-              style={StyleSheet.absoluteFill}
+              style={[
+                StyleSheet.absoluteFill,
+                {
+                  borderTopWidth: StyleSheet.hairlineWidth,
+                  borderTopColor: isDark ? "rgba(255, 255, 255, 0.06)" : "rgba(0, 0, 0, 0.06)",
+                },
+              ]}
             />
           ) : null,
+        tabBarLabelStyle: {
+          fontSize: 10,
+          fontWeight: "600",
+          letterSpacing: 0.2,
+          marginTop: -2,
+        },
         headerShown: false,
       }}
     >
@@ -54,8 +73,10 @@ export default function MainTabNavigator() {
         component={HomeStackNavigator}
         options={{
           title: "Home",
-          tabBarIcon: ({ color, size }) => (
-            <Feather name="home" size={size} color={color} />
+          tabBarIcon: ({ color, focused }) => (
+            <View style={focused ? styles.activeIconWrap : undefined}>
+              <Feather name="home" size={22} color={color} />
+            </View>
           ),
         }}
       />
@@ -63,9 +84,11 @@ export default function MainTabNavigator() {
         name="PortfolioTab"
         component={PortfolioStackNavigator}
         options={{
-          title: "Portfolio",
-          tabBarIcon: ({ color, size }) => (
-            <Feather name="grid" size={size} color={color} />
+          title: "Work",
+          tabBarIcon: ({ color, focused }) => (
+            <View style={focused ? styles.activeIconWrap : undefined}>
+              <Feather name="grid" size={22} color={color} />
+            </View>
           ),
         }}
       />
@@ -73,21 +96,29 @@ export default function MainTabNavigator() {
         name="GetStartedTab"
         component={GetStartedStackNavigator}
         options={{
-          title: "Get Started",
-          tabBarIcon: ({ color, size, focused }) => (
-            <View
-              style={[
-                styles.centerIconContainer,
-                {
-                  backgroundColor: focused ? BrandColors.purple : "transparent",
-                },
-              ]}
-            >
-              <Feather
-                name="plus"
-                size={size}
-                color={focused ? "#FFFFFF" : color}
-              />
+          title: "Start",
+          tabBarIcon: ({ color, focused }) => (
+            <View style={styles.centerTabContainer}>
+              <LinearGradient
+                colors={
+                  focused
+                    ? (["#8B5CF6", "#7C3AED", "#6D28D9"] as [string, string, ...string[]])
+                    : (["transparent", "transparent"] as [string, string])
+                }
+                start={{ x: 0, y: 0 }}
+                end={{ x: 1, y: 1 }}
+                style={[
+                  styles.centerIconContainer,
+                  !focused && styles.centerIconInactive,
+                  focused && Shadows.glow,
+                ]}
+              >
+                <Feather
+                  name="zap"
+                  size={20}
+                  color={focused ? "#FFFFFF" : color}
+                />
+              </LinearGradient>
             </View>
           ),
         }}
@@ -97,8 +128,10 @@ export default function MainTabNavigator() {
         component={MoreStackNavigator}
         options={{
           title: "More",
-          tabBarIcon: ({ color, size }) => (
-            <Feather name="menu" size={size} color={color} />
+          tabBarIcon: ({ color, focused }) => (
+            <View style={focused ? styles.activeIconWrap : undefined}>
+              <Feather name="menu" size={22} color={color} />
+            </View>
           ),
         }}
       />
@@ -107,11 +140,20 @@ export default function MainTabNavigator() {
 }
 
 const styles = StyleSheet.create({
+  activeIconWrap: {
+    // subtle indicator for active state beyond color
+  },
+  centerTabContainer: {
+    marginTop: -4,
+  },
   centerIconContainer: {
-    width: 36,
-    height: 36,
-    borderRadius: BorderRadius.sm,
+    width: 44,
+    height: 44,
+    borderRadius: BorderRadius.md,
     alignItems: "center",
     justifyContent: "center",
+  },
+  centerIconInactive: {
+    backgroundColor: "transparent",
   },
 });

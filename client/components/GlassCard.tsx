@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect } from "react";
 import { View, StyleSheet, ViewStyle, Pressable } from "react-native";
 import { BlurView } from "expo-blur";
 import { LinearGradient } from "expo-linear-gradient";
@@ -6,8 +6,12 @@ import Animated, {
   useAnimatedStyle,
   useSharedValue,
   withSpring,
+  withRepeat,
+  withTiming,
+  withDelay,
   interpolate,
   Extrapolation,
+  Easing,
 } from "react-native-reanimated";
 import * as Haptics from "expo-haptics";
 
@@ -22,7 +26,7 @@ interface GlassCardProps {
   glowColor?: string;
   enableHover?: boolean;
   disabled?: boolean;
-  // Accessibility props
+  animatedBorder?: boolean;
   accessibilityLabel?: string;
   accessibilityHint?: string;
   accessibilityRole?: "button" | "link" | "none";
@@ -39,6 +43,7 @@ export function GlassCard({
   glowColor,
   enableHover = true,
   disabled = false,
+  animatedBorder = false,
   accessibilityLabel,
   accessibilityHint,
   accessibilityRole = "button",
@@ -47,6 +52,24 @@ export function GlassCard({
   const { theme, isDark } = useTheme();
   const scale = useSharedValue(1);
   const pressed = useSharedValue(0);
+  const borderShimmer = useSharedValue(0);
+
+  // Subtle animated border shimmer
+  useEffect(() => {
+    if (animatedBorder) {
+      borderShimmer.value = withDelay(
+        Math.random() * 2000,
+        withRepeat(
+          withTiming(1, {
+            duration: 3000,
+            easing: Easing.inOut(Easing.ease),
+          }),
+          -1,
+          true
+        )
+      );
+    }
+  }, [animatedBorder]);
 
   const blurIntensity = {
     light: isDark ? 20 : 40,
@@ -70,7 +93,7 @@ export function GlassCard({
     const shadowOpacity = interpolate(
       pressed.value,
       [0, 1],
-      [0, 0.3],
+      [0, 0.25],
       Extrapolation.CLAMP
     );
 
@@ -81,17 +104,27 @@ export function GlassCard({
   });
 
   const borderAnimatedStyle = useAnimatedStyle(() => {
+    const baseBorderOpacity = isDark ? 0.12 : 0.08;
+    const pressedBorderOpacity = isDark ? 0.3 : 0.2;
+
     const borderOpacity = interpolate(
       pressed.value,
       [0, 1],
-      [isDark ? 0.15 : 0.1, isDark ? 0.35 : 0.25],
+      [baseBorderOpacity, pressedBorderOpacity],
       Extrapolation.CLAMP
     );
 
+    // Add shimmer effect
+    const shimmerBoost = animatedBorder
+      ? interpolate(borderShimmer.value, [0, 0.5, 1], [0, 0.08, 0])
+      : 0;
+
+    const finalOpacity = borderOpacity + shimmerBoost;
+
     return {
       borderColor: glowColor
-        ? `${glowColor}${Math.round(borderOpacity * 255).toString(16).padStart(2, "0")}`
-        : `rgba(122, 60, 240, ${borderOpacity})`,
+        ? `${glowColor}${Math.round(finalOpacity * 255).toString(16).padStart(2, "0")}`
+        : `rgba(124, 58, 237, ${finalOpacity})`,
     };
   });
 
@@ -112,7 +145,7 @@ export function GlassCard({
       style={[
         styles.container,
         {
-          shadowColor: glowColor || "#7A3CF0",
+          shadowColor: glowColor || "#7C3AED",
         },
         enableHover && Shadows.medium,
         animatedStyle,
@@ -133,8 +166,8 @@ export function GlassCard({
           <LinearGradient
             colors={
               isDark
-                ? ["rgba(26, 27, 31, 0.8)", "rgba(26, 27, 31, 0.6)"]
-                : ["rgba(255, 255, 255, 0.9)", "rgba(255, 255, 255, 0.7)"]
+                ? ["rgba(20, 20, 24, 0.85)", "rgba(20, 20, 24, 0.65)"]
+                : ["rgba(255, 255, 255, 0.92)", "rgba(255, 255, 255, 0.75)"]
             }
             start={{ x: 0, y: 0 }}
             end={{ x: 1, y: 1 }}

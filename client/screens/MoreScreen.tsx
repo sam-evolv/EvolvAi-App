@@ -1,13 +1,24 @@
-import React from "react";
-import { View, StyleSheet, ScrollView, Image, Linking, Pressable } from "react-native";
+import React, { useCallback } from "react";
+import {
+  View,
+  StyleSheet,
+  ScrollView,
+  Image,
+  Linking,
+  Pressable,
+  Alert,
+} from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useHeaderHeight } from "@react-navigation/elements";
 import { useBottomTabBarHeight } from "@react-navigation/bottom-tabs";
+import { useNavigation } from "@react-navigation/native";
+import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { LinearGradient } from "expo-linear-gradient";
 import { Feather } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
 import Animated, {
   FadeInDown,
+  FadeInUp,
   useAnimatedStyle,
   useSharedValue,
   withSpring,
@@ -19,55 +30,38 @@ import { GlassCard } from "@/components/GlassCard";
 import { useTheme } from "@/hooks/useTheme";
 import {
   Spacing,
-  BorderRadius,
   BrandColors,
+  BorderRadius,
   Shadows,
   AnimationConfig,
   Gradients,
 } from "@/constants/theme";
+import { RootStackParamList } from "@/navigation/RootStackNavigator";
+
+type NavigationProp = NativeStackNavigationProp<RootStackParamList>;
 
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 
-// Premium Contact Row
+// Contact action row
 function ContactRow({
   icon,
-  title,
+  iconColor,
+  label,
   value,
-  type,
-  delay = 0,
+  onPress,
 }: {
   icon: keyof typeof Feather.glyphMap;
-  title: string;
+  iconColor: string;
+  label: string;
   value: string;
-  type: "phone" | "email" | "web";
-  delay?: number;
+  onPress: () => void;
 }) {
-  const { theme, isDark } = useTheme();
+  const { theme } = useTheme();
   const scale = useSharedValue(1);
 
-  const handlePress = async () => {
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    let url = "";
-    switch (type) {
-      case "phone":
-        url = `tel:${value.replace(/\s/g, "")}`;
-        break;
-      case "email":
-        url = `mailto:${value}`;
-        break;
-      case "web":
-        url = value.startsWith("http") ? value : `https://${value}`;
-        break;
-    }
-    try {
-      await Linking.openURL(url);
-    } catch (error) {
-      console.error("Failed to open URL:", error);
-    }
-  };
-
   const handlePressIn = () => {
-    scale.value = withSpring(0.98, AnimationConfig.springResponsive);
+    scale.value = withSpring(0.97, AnimationConfig.springResponsive);
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
   };
 
   const handlePressOut = () => {
@@ -78,176 +72,179 @@ function ContactRow({
     transform: [{ scale: scale.value }],
   }));
 
-  const colors = {
-    phone: BrandColors.purple,
-    email: BrandColors.blue,
-    web: BrandColors.cyan,
-  };
-  const color = colors[type];
-
   return (
-    <Animated.View entering={FadeInDown.delay(delay).duration(500)}>
-      <AnimatedPressable
-        onPress={handlePress}
-        onPressIn={handlePressIn}
-        onPressOut={handlePressOut}
-        style={animatedStyle}
-      >
-        <View
-          style={[
-            styles.contactRow,
-            {
-              backgroundColor: isDark
-                ? "rgba(26, 27, 31, 0.6)"
-                : "rgba(255, 255, 255, 0.8)",
-              borderColor: `${color}20`,
-            },
-          ]}
-        >
-          <View style={[styles.contactIcon, { backgroundColor: `${color}15` }]}>
-            <Feather name={icon} size={20} color={color} />
-          </View>
-          <View style={styles.contactText}>
-            <ThemedText type="small" style={{ color: theme.textSecondary }}>
-              {title}
-            </ThemedText>
-            <ThemedText type="bodyMedium">{value}</ThemedText>
-          </View>
-          <Feather name="external-link" size={16} color={theme.textTertiary} />
-        </View>
-      </AnimatedPressable>
-    </Animated.View>
+    <AnimatedPressable
+      onPress={onPress}
+      onPressIn={handlePressIn}
+      onPressOut={handlePressOut}
+      style={[styles.contactRow, animatedStyle]}
+      accessibilityRole="button"
+      accessibilityLabel={`${label}: ${value}`}
+    >
+      <View style={[styles.contactIcon, { backgroundColor: `${iconColor}12` }]}>
+        <Feather name={icon} size={18} color={iconColor} />
+      </View>
+      <View style={styles.contactTextWrap}>
+        <ThemedText type="small" style={{ color: theme.textTertiary }}>
+          {label}
+        </ThemedText>
+        <ThemedText type="bodyMedium">{value}</ThemedText>
+      </View>
+      <Feather name="chevron-right" size={18} color={theme.textTertiary} />
+    </AnimatedPressable>
   );
 }
 
 export default function MoreScreen() {
-  const insets = useSafeAreaInsets();
   const headerHeight = useHeaderHeight();
   const tabBarHeight = useBottomTabBarHeight();
+  const navigation = useNavigation<NavigationProp>();
   const { theme, isDark } = useTheme();
+
+  const handleContact = useCallback(
+    async (type: string) => {
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+      try {
+        switch (type) {
+          case "phone":
+            await Linking.openURL("tel:+353857722564");
+            break;
+          case "email":
+            await Linking.openURL("mailto:hello@evolvai.ie");
+            break;
+          case "website":
+            await Linking.openURL("https://evolvai.ie");
+            break;
+          case "whatsapp":
+            await Linking.openURL("https://wa.me/353857722564");
+            break;
+        }
+      } catch {
+        Alert.alert("Error", "Could not open the link. Please try again.");
+      }
+    },
+    []
+  );
 
   return (
     <AnimatedBackground variant="subtle">
       <ScrollView
-        style={styles.scrollView}
+        style={styles.container}
         contentContainerStyle={{
           paddingTop: headerHeight + Spacing.xl,
           paddingBottom: tabBarHeight + Spacing["3xl"],
           paddingHorizontal: Spacing.lg,
         }}
         showsVerticalScrollIndicator={false}
-        scrollIndicatorInsets={{ bottom: insets.bottom }}
       >
-        {/* Header */}
+        {/* Header with branding */}
         <Animated.View
           entering={FadeInDown.delay(100).duration(500)}
           style={styles.header}
         >
-          <Image
-            source={require("../../assets/images/evolvai-full-logo.png")}
-            style={styles.logo}
-            resizeMode="contain"
-          />
-          <ThemedText
-            type="body"
-            style={[styles.tagline, { color: theme.textSecondary }]}
-          >
-            Websites and booking systems,{"\n"}live in days not months.
+          <View style={styles.brandRow}>
+            <Image
+              source={require("../../assets/images/evolvai-full-logo.png")}
+              style={styles.logo}
+              resizeMode="contain"
+            />
+          </View>
+
+          <ThemedText type="body" style={[styles.tagline, { color: theme.textSecondary }]}>
+            Beautiful websites & booking systems for Irish businesses, live in 7 days.
           </ThemedText>
         </Animated.View>
 
         {/* Contact Section */}
-        <View style={styles.section}>
-          <ThemedText type="overline" style={{ color: BrandColors.purple, marginBottom: Spacing.md }}>
+        <Animated.View entering={FadeInUp.delay(200).duration(500)}>
+          <ThemedText type="overline" style={[styles.sectionLabel, { color: BrandColors.purple }]}>
             GET IN TOUCH
           </ThemedText>
-          <ContactRow
-            icon="phone"
-            title="Call Us"
-            value="+353 877 403 090"
-            type="phone"
-            delay={200}
-          />
-          <ContactRow
-            icon="mail"
-            title="Email"
-            value="sam@evolvai.ie"
-            type="email"
-            delay={250}
-          />
-          <ContactRow
-            icon="globe"
-            title="Website"
-            value="www.evolvai.ie"
-            type="web"
-            delay={300}
-          />
-        </View>
+
+          <GlassCard intensity="light" style={styles.contactCard}>
+            <ContactRow
+              icon="phone"
+              iconColor={BrandColors.purple}
+              label="Call Us"
+              value="+353 85 772 2564"
+              onPress={() => handleContact("phone")}
+            />
+            <View style={[styles.divider, { backgroundColor: theme.border }]} />
+            <ContactRow
+              icon="mail"
+              iconColor={BrandColors.blue}
+              label="Email"
+              value="hello@evolvai.ie"
+              onPress={() => handleContact("email")}
+            />
+            <View style={[styles.divider, { backgroundColor: theme.border }]} />
+            <ContactRow
+              icon="globe"
+              iconColor={BrandColors.cyan}
+              label="Website"
+              value="evolvai.ie"
+              onPress={() => handleContact("website")}
+            />
+            <View style={[styles.divider, { backgroundColor: theme.border }]} />
+            <ContactRow
+              icon="message-circle"
+              iconColor="#25D366"
+              label="WhatsApp"
+              value="Send us a message"
+              onPress={() => handleContact("whatsapp")}
+            />
+          </GlassCard>
+        </Animated.View>
 
         {/* About Section */}
-        <Animated.View
-          entering={FadeInDown.delay(400).duration(500)}
-          style={styles.section}
-        >
-          <ThemedText type="overline" style={{ color: BrandColors.blue, marginBottom: Spacing.md }}>
-            ABOUT EVOLVAI
+        <Animated.View entering={FadeInUp.delay(300).duration(500)}>
+          <ThemedText type="overline" style={[styles.sectionLabel, { color: BrandColors.blue }]}>
+            ABOUT US
           </ThemedText>
-          <GlassCard intensity="medium" style={styles.aboutCard}>
-            <View style={styles.aboutContent}>
-              <ThemedText
-                type="body"
-                style={[styles.aboutText, { color: theme.textSecondary }]}
-              >
-                EvolvAi helps Irish businesses get professional websites and booking systems live fast. We focus on real results for real businesses — from dog daycares to CVRT centres, dance schools to groundworks companies.
-              </ThemedText>
 
-              <View style={styles.statsContainer}>
-                <View style={styles.statBlock}>
-                  <LinearGradient
-                    colors={[`${BrandColors.purple}20`, `${BrandColors.purple}05`]}
-                    style={styles.statGradient}
-                  >
-                    <ThemedText type="h2" style={{ color: BrandColors.purple }}>
-                      7
-                    </ThemedText>
-                    <ThemedText type="caption" style={{ color: theme.textSecondary }}>
-                      Days Average
-                    </ThemedText>
-                  </LinearGradient>
+          <GlassCard intensity="light" style={styles.aboutCard}>
+            <ThemedText type="h4" style={styles.aboutTitle}>
+              Why EvolvAi?
+            </ThemedText>
+            <ThemedText type="body" style={[styles.aboutText, { color: theme.textSecondary }]}>
+              We're a Cork-based team that believes every Irish business deserves a stunning
+              online presence. We combine cutting-edge design with smart booking technology
+              to get you live in just 7 days.
+            </ThemedText>
+
+            <View style={styles.valueGrid}>
+              {[
+                { icon: "zap" as const, label: "Fast Delivery", color: BrandColors.purple },
+                { icon: "shield" as const, label: "GDPR Compliant", color: BrandColors.blue },
+                { icon: "headphones" as const, label: "24/7 Support", color: BrandColors.cyan },
+                { icon: "map-pin" as const, label: "Cork, Ireland", color: BrandColors.magenta },
+              ].map((item, index) => (
+                <View key={item.label} style={styles.valueItem}>
+                  <View style={[styles.valueIcon, { backgroundColor: `${item.color}12` }]}>
+                    <Feather name={item.icon} size={18} color={item.color} />
+                  </View>
+                  <ThemedText type="small" style={{ fontWeight: "600" }}>
+                    {item.label}
+                  </ThemedText>
                 </View>
-                <View style={styles.statBlock}>
-                  <LinearGradient
-                    colors={[`${BrandColors.blue}20`, `${BrandColors.blue}05`]}
-                    style={styles.statGradient}
-                  >
-                    <ThemedText type="h2" style={{ color: BrandColors.blue }}>
-                      100%
-                    </ThemedText>
-                    <ThemedText type="caption" style={{ color: theme.textSecondary }}>
-                      Satisfaction
-                    </ThemedText>
-                  </LinearGradient>
-                </View>
-              </View>
+              ))}
             </View>
           </GlassCard>
         </Animated.View>
 
         {/* Location Section */}
-        <Animated.View
-          entering={FadeInDown.delay(500).duration(500)}
-          style={styles.section}
-        >
-          <ThemedText type="overline" style={{ color: BrandColors.cyan, marginBottom: Spacing.md }}>
+        <Animated.View entering={FadeInUp.delay(400).duration(500)}>
+          <ThemedText type="overline" style={[styles.sectionLabel, { color: BrandColors.cyan }]}>
             LOCATION
           </ThemedText>
+
           <GlassCard intensity="light" style={styles.locationCard}>
-            <View style={styles.locationContent}>
-              <View style={[styles.locationIconContainer, { backgroundColor: `${BrandColors.cyan}15` }]}>
-                <Feather name="map-pin" size={24} color={BrandColors.cyan} />
+            <View style={styles.locationRow}>
+              <View style={[styles.locationIcon, { backgroundColor: `${BrandColors.cyan}12` }]}>
+                <Feather name="map-pin" size={20} color={BrandColors.cyan} />
               </View>
-              <View>
-                <ThemedText type="h4">Cork, Ireland</ThemedText>
+              <View style={styles.locationTextWrap}>
+                <ThemedText type="bodyMedium">Cork, Ireland</ThemedText>
                 <ThemedText type="small" style={{ color: theme.textSecondary }}>
                   Serving businesses across Ireland
                 </ThemedText>
@@ -256,23 +253,35 @@ export default function MoreScreen() {
           </GlassCard>
         </Animated.View>
 
+        {/* Settings link */}
+        <Animated.View entering={FadeInUp.delay(500).duration(500)}>
+          <GlassCard
+            intensity="light"
+            style={styles.settingsCard}
+            onPress={() => navigation.navigate("Settings")}
+          >
+            <View style={styles.settingsRow}>
+              <View style={[styles.settingsIcon, { backgroundColor: `${BrandColors.purple}12` }]}>
+                <Feather name="settings" size={18} color={BrandColors.purple} />
+              </View>
+              <ThemedText type="bodyMedium" style={{ flex: 1 }}>
+                Settings
+              </ThemedText>
+              <Feather name="chevron-right" size={18} color={theme.textTertiary} />
+            </View>
+          </GlassCard>
+        </Animated.View>
+
         {/* Footer */}
         <Animated.View
-          entering={FadeInDown.delay(600).duration(500)}
+          entering={FadeInUp.delay(600).duration(500)}
           style={styles.footer}
         >
-          <View style={[styles.footerDivider, { backgroundColor: theme.border }]} />
-          <ThemedText
-            type="caption"
-            style={[styles.version, { color: theme.textTertiary }]}
-          >
-            EvolvAi App v1.0.0
+          <ThemedText type="caption" style={{ color: theme.textTertiary, textAlign: "center" }}>
+            Made with care in Ireland
           </ThemedText>
-          <ThemedText
-            type="caption"
-            style={[styles.copyright, { color: theme.textTertiary }]}
-          >
-            Made with ❤️ in Cork
+          <ThemedText type="caption" style={{ color: theme.textTertiary, textAlign: "center" }}>
+            EvolvAi v1.0.0
           </ThemedText>
         </Animated.View>
       </ScrollView>
@@ -281,95 +290,131 @@ export default function MoreScreen() {
 }
 
 const styles = StyleSheet.create({
-  scrollView: {
+  container: {
     flex: 1,
   },
   header: {
+    marginBottom: Spacing["2xl"],
     alignItems: "center",
-    marginBottom: Spacing["3xl"],
+  },
+  brandRow: {
+    marginBottom: Spacing.md,
   },
   logo: {
-    width: 140,
-    height: 44,
-    marginBottom: Spacing.md,
+    width: 160,
+    height: 48,
   },
   tagline: {
     textAlign: "center",
-    lineHeight: 22,
+    lineHeight: 24,
+    maxWidth: 300,
   },
-  section: {
-    marginBottom: Spacing.xl,
+  sectionLabel: {
+    marginLeft: Spacing.xs,
+    marginBottom: Spacing.sm,
+    marginTop: Spacing.md,
+  },
+  // Contact
+  contactCard: {
+    padding: 0,
+    overflow: "hidden",
+    marginBottom: Spacing.md,
   },
   contactRow: {
     flexDirection: "row",
     alignItems: "center",
     padding: Spacing.md,
-    borderRadius: BorderRadius.lg,
-    borderWidth: 1,
-    marginBottom: Spacing.sm,
+    gap: Spacing.md,
   },
   contactIcon: {
-    width: 44,
-    height: 44,
+    width: 40,
+    height: 40,
     borderRadius: BorderRadius.md,
     alignItems: "center",
     justifyContent: "center",
-    marginRight: Spacing.md,
   },
-  contactText: {
+  contactTextWrap: {
     flex: 1,
+    gap: 1,
   },
+  divider: {
+    height: StyleSheet.hairlineWidth,
+    marginLeft: Spacing.md + 40 + Spacing.md,
+  },
+  // About
   aboutCard: {
-    padding: 0,
+    padding: Spacing.lg,
+    marginBottom: Spacing.md,
   },
-  aboutContent: {
-    padding: Spacing.xl,
+  aboutTitle: {
+    marginBottom: Spacing.sm,
   },
   aboutText: {
     lineHeight: 24,
     marginBottom: Spacing.xl,
   },
-  statsContainer: {
+  valueGrid: {
     flexDirection: "row",
+    flexWrap: "wrap",
     gap: Spacing.md,
   },
-  statBlock: {
-    flex: 1,
-  },
-  statGradient: {
-    padding: Spacing.lg,
-    borderRadius: BorderRadius.lg,
-    alignItems: "center",
-  },
-  locationCard: {
-    padding: 0,
-  },
-  locationContent: {
+  valueItem: {
+    width: "46%",
     flexDirection: "row",
     alignItems: "center",
-    padding: Spacing.lg,
+    gap: Spacing.sm,
   },
-  locationIconContainer: {
-    width: 52,
-    height: 52,
+  valueIcon: {
+    width: 36,
+    height: 36,
+    borderRadius: BorderRadius.sm,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  // Location
+  locationCard: {
+    padding: Spacing.lg,
+    marginBottom: Spacing.md,
+  },
+  locationRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: Spacing.md,
+  },
+  locationIcon: {
+    width: 44,
+    height: 44,
     borderRadius: BorderRadius.md,
     alignItems: "center",
     justifyContent: "center",
-    marginRight: Spacing.lg,
   },
+  locationTextWrap: {
+    flex: 1,
+    gap: 2,
+  },
+  // Settings
+  settingsCard: {
+    padding: 0,
+    overflow: "hidden",
+    marginBottom: Spacing.md,
+  },
+  settingsRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    padding: Spacing.md,
+    gap: Spacing.md,
+  },
+  settingsIcon: {
+    width: 36,
+    height: 36,
+    borderRadius: BorderRadius.sm,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  // Footer
   footer: {
     alignItems: "center",
     marginTop: Spacing.xl,
-    paddingTop: Spacing.xl,
+    gap: Spacing.xs,
   },
-  footerDivider: {
-    width: 40,
-    height: 2,
-    borderRadius: 1,
-    marginBottom: Spacing.lg,
-  },
-  version: {
-    marginBottom: Spacing.xs,
-  },
-  copyright: {},
 });
