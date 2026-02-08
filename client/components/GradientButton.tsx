@@ -56,14 +56,15 @@ export function GradientButton({
 
   const isDisabled = disabled || loading;
 
-  // Shimmer animation for primary buttons
+  // Continuous shimmer sweep for primary buttons
   useEffect(() => {
     if (variant === "primary" && !isDisabled) {
+      shimmerX.value = -1;
       shimmerX.value = withDelay(
-        1000,
+        800,
         withRepeat(
           withTiming(1, {
-            duration: 2500,
+            duration: 2200,
             easing: Easing.inOut(Easing.ease),
           }),
           -1,
@@ -75,12 +76,12 @@ export function GradientButton({
 
   const handlePressIn = () => {
     if (isDisabled) return;
-    scale.value = withSpring(0.96, AnimationConfig.springResponsive);
+    scale.value = withSpring(0.95, AnimationConfig.springResponsive);
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
   };
 
   const handlePressOut = () => {
-    scale.value = withSpring(1, AnimationConfig.springResponsive);
+    scale.value = withSpring(1, AnimationConfig.springBouncy);
   };
 
   const handlePress = () => {
@@ -98,7 +99,7 @@ export function GradientButton({
     const translateX = interpolate(
       shimmerX.value,
       [-1, 0, 1],
-      [-200, 0, 200]
+      [-250, 0, 250]
     );
     return {
       transform: [{ translateX }, { skewX: "-20deg" }],
@@ -114,7 +115,7 @@ export function GradientButton({
 
   const sizeStyles = {
     small: {
-      height: 42,
+      height: 44,
       paddingHorizontal: Spacing.lg,
       fontSize: 14,
       iconSize: 16,
@@ -136,7 +137,12 @@ export function GradientButton({
     },
   }[size];
 
-  const shadowStyle = variant === "primary" ? Shadows.glow : variant === "secondary" ? Shadows.blueGlow : {};
+  const shadowStyle =
+    variant === "primary"
+      ? Shadows.glow
+      : variant === "secondary"
+      ? Shadows.blueGlow
+      : {};
 
   return (
     <AnimatedPressable
@@ -164,14 +170,23 @@ export function GradientButton({
             paddingHorizontal: sizeStyles.paddingHorizontal,
             borderRadius: sizeStyles.borderRadius,
           },
-          variant === "outline" && [styles.outline, { borderRadius: sizeStyles.borderRadius }],
+          variant === "outline" && [
+            styles.outline,
+            { borderRadius: sizeStyles.borderRadius },
+          ],
         ]}
       >
-        {/* Shimmer overlay */}
+        {/* Wider, more visible shimmer */}
         {variant === "primary" && !isDisabled && (
           <Animated.View style={[styles.shimmerContainer, shimmerStyle]}>
             <LinearGradient
-              colors={["transparent", "rgba(255, 255, 255, 0.15)", "transparent"]}
+              colors={[
+                "transparent",
+                "rgba(255, 255, 255, 0.08)",
+                "rgba(255, 255, 255, 0.2)",
+                "rgba(255, 255, 255, 0.08)",
+                "transparent",
+              ]}
               start={{ x: 0, y: 0 }}
               end={{ x: 1, y: 0 }}
               style={styles.shimmerGradient}
@@ -196,7 +211,8 @@ export function GradientButton({
                 styles.text,
                 {
                   fontSize: sizeStyles.fontSize,
-                  color: variant === "outline" ? BrandColors.purple : "#FFFFFF",
+                  color:
+                    variant === "outline" ? BrandColors.purple : "#FFFFFF",
                 },
               ]}
             >
@@ -241,7 +257,7 @@ const styles = StyleSheet.create({
     backgroundColor: "transparent",
   },
   text: {
-    fontWeight: "600",
+    fontWeight: "700",
     letterSpacing: 0.3,
   },
   iconLeft: {
@@ -255,7 +271,7 @@ const styles = StyleSheet.create({
     overflow: "hidden",
   },
   shimmerGradient: {
-    width: 80,
+    width: 120,
     height: "100%",
   },
 });

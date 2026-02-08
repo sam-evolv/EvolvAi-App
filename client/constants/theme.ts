@@ -113,23 +113,24 @@ export const Gradients = {
   darkPurple: ["#08080A", "#150E25", "#08080A"],
 
   // Card gradients
-  glassLight: ["rgba(255, 255, 255, 0.92)", "rgba(255, 255, 255, 0.72)"],
-  glassDark: ["rgba(20, 20, 24, 0.88)", "rgba(20, 20, 24, 0.65)"],
+  glassLight: ["rgba(255, 255, 255, 0.95)", "rgba(255, 255, 255, 0.8)"],
+  glassDark: ["rgba(22, 22, 28, 0.88)", "rgba(18, 18, 24, 0.7)"],
 
   // Glow gradients
-  purpleGlow: ["rgba(124, 58, 237, 0.4)", "rgba(124, 58, 237, 0)"],
-  blueGlow: ["rgba(59, 130, 246, 0.4)", "rgba(59, 130, 246, 0)"],
+  purpleGlow: ["rgba(124, 58, 237, 0.5)", "rgba(124, 58, 237, 0)"],
+  blueGlow: ["rgba(59, 130, 246, 0.5)", "rgba(59, 130, 246, 0)"],
+  cyanGlow: ["rgba(6, 182, 212, 0.5)", "rgba(6, 182, 212, 0)"],
 
   // Button gradients
-  primaryButton: ["#8B5CF6", "#7C3AED", "#6D28D9"],
+  primaryButton: ["#A855F7", "#7C3AED", "#6D28D9"],
   secondaryButton: ["#60A5FA", "#3B82F6", "#2563EB"],
 
   // Premium shimmer
-  shimmer: ["transparent", "rgba(255, 255, 255, 0.12)", "transparent"],
+  shimmer: ["transparent", "rgba(255, 255, 255, 0.18)", "transparent"],
 
   // Background mesh
   meshDark: ["#08080A", "#110D1C", "#08080A"],
-  meshAccent: ["rgba(124, 58, 237, 0.06)", "rgba(59, 130, 246, 0.04)", "transparent"],
+  meshAccent: ["rgba(124, 58, 237, 0.08)", "rgba(59, 130, 246, 0.06)", "transparent"],
 };
 
 export const Spacing = {
@@ -164,28 +165,28 @@ export const BorderRadius = {
 
 export const Typography = {
   hero: {
-    fontSize: 44,
-    lineHeight: 50,
+    fontSize: 52,
+    lineHeight: 56,
     fontWeight: "800" as const,
-    letterSpacing: -1.2,
+    letterSpacing: -1.5,
   },
   h1: {
-    fontSize: 34,
-    lineHeight: 42,
+    fontSize: 38,
+    lineHeight: 44,
     fontWeight: "700" as const,
-    letterSpacing: -0.6,
+    letterSpacing: -0.8,
   },
   h2: {
-    fontSize: 28,
-    lineHeight: 36,
+    fontSize: 30,
+    lineHeight: 38,
     fontWeight: "700" as const,
-    letterSpacing: -0.4,
+    letterSpacing: -0.5,
   },
   h3: {
-    fontSize: 22,
-    lineHeight: 30,
+    fontSize: 24,
+    lineHeight: 32,
     fontWeight: "600" as const,
-    letterSpacing: -0.2,
+    letterSpacing: -0.3,
   },
   h4: {
     fontSize: 18,
@@ -215,10 +216,10 @@ export const Typography = {
     letterSpacing: 0.2,
   },
   overline: {
-    fontSize: 11,
-    lineHeight: 14,
+    fontSize: 12,
+    lineHeight: 16,
     fontWeight: "700" as const,
-    letterSpacing: 1.2,
+    letterSpacing: 1.5,
     textTransform: "uppercase" as const,
   },
   link: {
@@ -251,58 +252,58 @@ export const Shadows = {
   medium: {
     shadowColor: "#000",
     shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.1,
-    shadowRadius: 12,
+    shadowOpacity: 0.12,
+    shadowRadius: 16,
     elevation: 4,
   },
   large: {
     shadowColor: "#000",
     shadowOffset: { width: 0, height: 8 },
-    shadowOpacity: 0.15,
-    shadowRadius: 24,
+    shadowOpacity: 0.18,
+    shadowRadius: 28,
     elevation: 8,
   },
   glow: {
     shadowColor: evoPurple,
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.4,
-    shadowRadius: 24,
-    elevation: 8,
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.5,
+    shadowRadius: 28,
+    elevation: 10,
   },
   glowIntense: {
     shadowColor: evoPurple,
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.55,
-    shadowRadius: 36,
-    elevation: 12,
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.65,
+    shadowRadius: 40,
+    elevation: 16,
   },
   blueGlow: {
     shadowColor: evoBlue,
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.35,
-    shadowRadius: 24,
-    elevation: 8,
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.45,
+    shadowRadius: 28,
+    elevation: 10,
   },
   cyanGlow: {
     shadowColor: evoCyan,
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.35,
-    shadowRadius: 24,
-    elevation: 8,
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.45,
+    shadowRadius: 28,
+    elevation: 10,
   },
   cardHover: {
     shadowColor: evoPurple,
     shadowOffset: { width: 0, height: 8 },
-    shadowOpacity: 0.2,
-    shadowRadius: 28,
+    shadowOpacity: 0.25,
+    shadowRadius: 32,
     elevation: 8,
   },
   floating: {
     shadowColor: "#000",
     shadowOffset: { width: 0, height: 16 },
-    shadowOpacity: 0.18,
-    shadowRadius: 40,
-    elevation: 16,
+    shadowOpacity: 0.2,
+    shadowRadius: 44,
+    elevation: 20,
   },
   subtle: {
     shadowColor: "#000",

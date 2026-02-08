@@ -16,7 +16,7 @@ import Animated, {
 import * as Haptics from "expo-haptics";
 
 import { useTheme } from "@/hooks/useTheme";
-import { BorderRadius, Shadows, AnimationConfig } from "@/constants/theme";
+import { BorderRadius, Shadows, AnimationConfig, BrandColors } from "@/constants/theme";
 
 interface GlassCardProps {
   children: React.ReactNode;
@@ -27,6 +27,7 @@ interface GlassCardProps {
   enableHover?: boolean;
   disabled?: boolean;
   animatedBorder?: boolean;
+  neonBorder?: boolean;
   accessibilityLabel?: string;
   accessibilityHint?: string;
   accessibilityRole?: "button" | "link" | "none";
@@ -44,6 +45,7 @@ export function GlassCard({
   enableHover = true,
   disabled = false,
   animatedBorder = false,
+  neonBorder = false,
   accessibilityLabel,
   accessibilityHint,
   accessibilityRole = "button",
@@ -54,14 +56,14 @@ export function GlassCard({
   const pressed = useSharedValue(0);
   const borderShimmer = useSharedValue(0);
 
-  // Subtle animated border shimmer
+  // Animated border glow effect
   useEffect(() => {
-    if (animatedBorder) {
+    if (animatedBorder || neonBorder) {
       borderShimmer.value = withDelay(
-        Math.random() * 2000,
+        Math.random() * 1500,
         withRepeat(
           withTiming(1, {
-            duration: 3000,
+            duration: neonBorder ? 2000 : 3500,
             easing: Easing.inOut(Easing.ease),
           }),
           -1,
@@ -69,12 +71,13 @@ export function GlassCard({
         )
       );
     }
-  }, [animatedBorder]);
+  }, [animatedBorder, neonBorder]);
 
+  // Stronger blur for more visible glass
   const blurIntensity = {
-    light: isDark ? 20 : 40,
-    medium: isDark ? 40 : 60,
-    strong: isDark ? 60 : 80,
+    light: isDark ? 30 : 50,
+    medium: isDark ? 50 : 70,
+    strong: isDark ? 75 : 95,
   }[intensity];
 
   const handlePressIn = () => {
@@ -93,10 +96,9 @@ export function GlassCard({
     const shadowOpacity = interpolate(
       pressed.value,
       [0, 1],
-      [0, 0.25],
+      [0, 0.35],
       Extrapolation.CLAMP
     );
-
     return {
       transform: [{ scale: scale.value }],
       shadowOpacity: enableHover ? shadowOpacity : 0,
@@ -104,8 +106,22 @@ export function GlassCard({
   });
 
   const borderAnimatedStyle = useAnimatedStyle(() => {
-    const baseBorderOpacity = isDark ? 0.12 : 0.08;
-    const pressedBorderOpacity = isDark ? 0.3 : 0.2;
+    if (neonBorder) {
+      const neonOpacity = interpolate(
+        borderShimmer.value,
+        [0, 0.5, 1],
+        [0.3, 0.7, 0.3]
+      );
+      return {
+        borderColor: glowColor
+          ? `${glowColor}${Math.round(neonOpacity * 255).toString(16).padStart(2, "0")}`
+          : `rgba(124, 58, 237, ${neonOpacity})`,
+        borderWidth: 1.5,
+      };
+    }
+
+    const baseBorderOpacity = isDark ? 0.15 : 0.1;
+    const pressedBorderOpacity = isDark ? 0.4 : 0.25;
 
     const borderOpacity = interpolate(
       pressed.value,
@@ -114,9 +130,8 @@ export function GlassCard({
       Extrapolation.CLAMP
     );
 
-    // Add shimmer effect
     const shimmerBoost = animatedBorder
-      ? interpolate(borderShimmer.value, [0, 0.5, 1], [0, 0.08, 0])
+      ? interpolate(borderShimmer.value, [0, 0.5, 1], [0, 0.15, 0])
       : 0;
 
     const finalOpacity = borderOpacity + shimmerBoost;
@@ -129,6 +144,8 @@ export function GlassCard({
   });
 
   const Container = onPress ? AnimatedPressable : Animated.View;
+
+  const accentColor = glowColor || BrandColors.purple;
 
   return (
     <Container
@@ -145,19 +162,17 @@ export function GlassCard({
       style={[
         styles.container,
         {
-          shadowColor: glowColor || "#7C3AED",
+          shadowColor: accentColor,
+          shadowOpacity: neonBorder ? 0.3 : 0,
+          shadowRadius: neonBorder ? 20 : 0,
+          shadowOffset: { width: 0, height: 0 },
         },
         enableHover && Shadows.medium,
         animatedStyle,
         style,
       ]}
     >
-      <Animated.View
-        style={[
-          styles.border,
-          borderAnimatedStyle,
-        ]}
-      >
+      <Animated.View style={[styles.border, borderAnimatedStyle]}>
         <BlurView
           intensity={blurIntensity}
           tint={isDark ? "dark" : "light"}
@@ -166,13 +181,30 @@ export function GlassCard({
           <LinearGradient
             colors={
               isDark
-                ? ["rgba(20, 20, 24, 0.85)", "rgba(20, 20, 24, 0.65)"]
-                : ["rgba(255, 255, 255, 0.92)", "rgba(255, 255, 255, 0.75)"]
+                ? [
+                    "rgba(22, 22, 28, 0.85)",
+                    "rgba(18, 18, 24, 0.7)",
+                  ]
+                : [
+                    "rgba(255, 255, 255, 0.95)",
+                    "rgba(255, 255, 255, 0.8)",
+                  ]
             }
             start={{ x: 0, y: 0 }}
             end={{ x: 1, y: 1 }}
             style={styles.gradient}
           >
+            {/* Top highlight edge for glass realism */}
+            <View
+              style={[
+                styles.topHighlight,
+                {
+                  backgroundColor: isDark
+                    ? "rgba(255, 255, 255, 0.04)"
+                    : "rgba(255, 255, 255, 0.6)",
+                },
+              ]}
+            />
             {children}
           </LinearGradient>
         </BlurView>
@@ -196,5 +228,12 @@ const styles = StyleSheet.create({
   },
   gradient: {
     overflow: "hidden",
+  },
+  topHighlight: {
+    position: "absolute",
+    top: 0,
+    left: 0,
+    right: 0,
+    height: 1,
   },
 });
