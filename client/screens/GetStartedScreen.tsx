@@ -1,5 +1,11 @@
-import React from "react";
-import { View, StyleSheet, Image, Pressable, Dimensions } from "react-native";
+import React, { useCallback } from "react";
+import {
+  View,
+  StyleSheet,
+  ScrollView,
+  Pressable,
+  Dimensions,
+} from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useHeaderHeight } from "@react-navigation/elements";
 import { useBottomTabBarHeight } from "@react-navigation/bottom-tabs";
@@ -14,10 +20,6 @@ import Animated, {
   useAnimatedStyle,
   useSharedValue,
   withSpring,
-  withRepeat,
-  withTiming,
-  withSequence,
-  Easing,
 } from "react-native-reanimated";
 
 import { ThemedText } from "@/components/ThemedText";
@@ -35,389 +37,373 @@ import {
 import { RootStackParamList } from "@/navigation/RootStackNavigator";
 
 const { width: SCREEN_WIDTH } = Dimensions.get("window");
+const CARD_GAP = Spacing.md;
+const CARD_WIDTH = (SCREEN_WIDTH - Spacing.lg * 2 - CARD_GAP) / 2;
 
 type NavigationProp = NativeStackNavigationProp<RootStackParamList>;
 
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 
-// Premium Action Card with glow effect
-function PremiumActionCard({
-  icon,
-  title,
-  description,
-  features,
-  onPress,
-  variant,
-  delay = 0,
+// ─── Action card data ────────────────────────────────────────────────────────
+
+const ACTIONS = [
+  {
+    id: "demo",
+    icon: "send" as const,
+    title: "Demo Request",
+    description: "See a live walkthrough tailored to your business",
+    gradient: ["#A855F7", "#7C3AED", "#6D28D9"] as string[],
+    accentColor: BrandColors.purple,
+    route: "DemoRequest" as const,
+  },
+  {
+    id: "pricing",
+    icon: "credit-card" as const,
+    title: "Get Estimate",
+    description: "Transparent pricing built around your needs",
+    gradient: ["#60A5FA", "#3B82F6", "#2563EB"] as string[],
+    accentColor: BrandColors.blue,
+    route: "Pricing" as const,
+  },
+  {
+    id: "preview",
+    icon: "eye" as const,
+    title: "AI Preview",
+    description: "Watch AI design your site in real time",
+    gradient: ["#F0ABFC", "#D946EF", "#A21CAF"] as string[],
+    accentColor: BrandColors.magenta,
+    route: "AIPreview" as const,
+  },
+  {
+    id: "roi",
+    icon: "trending-up" as const,
+    title: "ROI Calculator",
+    description: "Quantify the value before you commit",
+    gradient: ["#67E8F9", "#06B6D4", "#0891B2"] as string[],
+    accentColor: BrandColors.cyan,
+    route: "ROICalculator" as const,
+  },
+] as const;
+
+// ─── Trust items ─────────────────────────────────────────────────────────────
+
+const TRUST_ITEMS = [
+  "No Commitment",
+  "Free Consultation",
+  "Cancel Anytime",
+] as const;
+
+// ─── Action Card Component ───────────────────────────────────────────────────
+
+function ActionCard({
+  action,
+  index,
 }: {
-  icon: keyof typeof Feather.glyphMap;
-  title: string;
-  description: string;
-  features: string[];
-  onPress: () => void;
-  variant: "primary" | "secondary";
-  delay?: number;
+  action: (typeof ACTIONS)[number];
+  index: number;
 }) {
-  const { theme, isDark } = useTheme();
+  const navigation = useNavigation<NavigationProp>();
+  const { theme } = useTheme();
   const scale = useSharedValue(1);
-  const glowOpacity = useSharedValue(0.3);
 
-  const isPrimary = variant === "primary";
-  const gradientColors = isPrimary
-    ? (Gradients.primaryButton as [string, string, ...string[]])
-    : (Gradients.secondaryButton as [string, string, ...string[]]);
-  const shadowStyle = isPrimary ? Shadows.glow : Shadows.blueGlow;
-
-  React.useEffect(() => {
-    // Subtle pulsing glow animation
-    glowOpacity.value = withRepeat(
-      withSequence(
-        withTiming(0.5, { duration: 2000, easing: Easing.inOut(Easing.ease) }),
-        withTiming(0.3, { duration: 2000, easing: Easing.inOut(Easing.ease) })
-      ),
-      -1,
-      false
-    );
+  const handlePressIn = useCallback(() => {
+    scale.value = withSpring(0.96, AnimationConfig.springResponsive);
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
   }, []);
 
-  const handlePressIn = () => {
-    scale.value = withSpring(0.97, AnimationConfig.springResponsive);
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-  };
-
-  const handlePressOut = () => {
+  const handlePressOut = useCallback(() => {
     scale.value = withSpring(1, AnimationConfig.springBouncy);
-  };
+  }, []);
+
+  const handlePress = useCallback(() => {
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    navigation.navigate(action.route);
+  }, [navigation, action.route]);
 
   const animatedStyle = useAnimatedStyle(() => ({
     transform: [{ scale: scale.value }],
   }));
 
-  const glowAnimatedStyle = useAnimatedStyle(() => ({
-    opacity: glowOpacity.value,
-  }));
-
   return (
     <Animated.View
-      entering={FadeInUp.delay(delay).duration(600).springify()}
+      entering={FadeInDown.delay(300 + index * 100)
+        .duration(600)
+        .springify()}
+      style={styles.cardWrapper}
     >
       <AnimatedPressable
-        onPress={onPress}
+        onPress={handlePress}
         onPressIn={handlePressIn}
         onPressOut={handlePressOut}
-        style={[styles.actionCard, shadowStyle, animatedStyle]}
+        style={animatedStyle}
+        accessibilityRole="button"
+        accessibilityLabel={action.title}
+        accessibilityHint={action.description}
       >
-        <LinearGradient
-          colors={gradientColors}
-          start={{ x: 0, y: 0 }}
-          end={{ x: 1, y: 1 }}
-          style={styles.actionCardGradient}
+        <GlassCard
+          intensity="medium"
+          animatedBorder
+          glowColor={action.accentColor}
+          style={styles.actionCard}
         >
-          {/* Animated glow overlay */}
-          <Animated.View style={[styles.glowOverlay, glowAnimatedStyle]}>
-            <LinearGradient
-              colors={["rgba(255,255,255,0.2)", "transparent"]}
-              start={{ x: 0, y: 0 }}
-              end={{ x: 1, y: 1 }}
-              style={StyleSheet.absoluteFill}
-            />
-          </Animated.View>
+          {/* Large gradient icon circle */}
+          <LinearGradient
+            colors={action.gradient as [string, string, ...string[]]}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 1 }}
+            style={styles.iconCircle}
+          >
+            <Feather name={action.icon} size={26} color="#FFFFFF" />
+          </LinearGradient>
 
-          <View style={styles.actionCardHeader}>
-            <View style={styles.actionIconContainer}>
-              <Feather name={icon} size={28} color="#FFFFFF" />
-            </View>
-            <View style={styles.actionArrow}>
-              <Feather name="arrow-right" size={20} color="rgba(255,255,255,0.7)" />
-            </View>
-          </View>
-
-          <ThemedText type="h3" style={styles.actionTitle}>
-            {title}
-          </ThemedText>
-          <ThemedText type="body" style={styles.actionDescription}>
-            {description}
+          {/* Title */}
+          <ThemedText type="h4" style={styles.cardTitle} numberOfLines={1}>
+            {action.title}
           </ThemedText>
 
-          {/* Features */}
-          <View style={styles.actionFeatures}>
-            {features.map((feature, index) => (
-              <View key={feature} style={styles.featureItem}>
-                <Feather
-                  name="check"
-                  size={14}
-                  color="rgba(255,255,255,0.8)"
-                  style={{ marginRight: 6 }}
-                />
-                <ThemedText type="small" style={styles.featureText}>
-                  {feature}
-                </ThemedText>
-              </View>
-            ))}
+          {/* Description */}
+          <ThemedText
+            type="small"
+            style={[styles.cardDescription, { color: theme.textSecondary }]}
+            numberOfLines={1}
+          >
+            {action.description}
+          </ThemedText>
+
+          {/* Explore link */}
+          <View style={styles.exploreRow}>
+            <ThemedText
+              type="small"
+              style={[styles.exploreText, { color: action.accentColor }]}
+            >
+              Explore
+            </ThemedText>
+            <Feather name="arrow-right" size={14} color={action.accentColor} />
           </View>
-        </LinearGradient>
+        </GlassCard>
       </AnimatedPressable>
     </Animated.View>
   );
 }
 
+// ─── Main Screen ─────────────────────────────────────────────────────────────
+
 export default function GetStartedScreen() {
-  const insets = useSafeAreaInsets();
   const headerHeight = useHeaderHeight();
   const tabBarHeight = useBottomTabBarHeight();
-  const { theme, isDark } = useTheme();
-  const navigation = useNavigation<NavigationProp>();
+  const { theme } = useTheme();
 
   return (
     <AnimatedBackground variant="hero">
-      <View
-        style={[
-          styles.container,
-          {
-            paddingTop: headerHeight + Spacing["2xl"],
-            paddingBottom: tabBarHeight + Spacing.xl,
-          },
-        ]}
+      <ScrollView
+        style={styles.scrollView}
+        contentContainerStyle={{
+          paddingTop: headerHeight + Spacing.xl,
+          paddingBottom: tabBarHeight + Spacing["3xl"],
+          paddingHorizontal: Spacing.lg,
+        }}
+        showsVerticalScrollIndicator={false}
       >
-        {/* Header */}
+        {/* ── Hero Section ──────────────────────────────────── */}
         <Animated.View
-          entering={FadeInDown.delay(100).duration(600).springify()}
-          style={styles.header}
+          entering={FadeInDown.delay(80).duration(600).springify()}
+          style={styles.heroSection}
         >
-          <View style={styles.iconWrapper}>
+          {/* Gradient badge pill */}
+          <View style={styles.badgePillWrap}>
             <LinearGradient
-              colors={Gradients.purpleBlue as [string, string]}
+              colors={Gradients.primaryButton as [string, string, ...string[]]}
               start={{ x: 0, y: 0 }}
-              end={{ x: 1, y: 1 }}
-              style={styles.iconGradient}
+              end={{ x: 1, y: 0 }}
+              style={styles.badgePill}
             >
-              <Feather name="zap" size={28} color="#FFFFFF" />
+              <Feather
+                name="zap"
+                size={12}
+                color="#FFFFFF"
+                style={{ marginRight: Spacing.xs }}
+              />
+              <ThemedText type="overline" style={styles.badgePillText}>
+                START YOUR JOURNEY
+              </ThemedText>
             </LinearGradient>
           </View>
 
-          <ThemedText type="h1" style={styles.title}>
-            Ready to Evolv?
-          </ThemedText>
-          <ThemedText
-            type="body"
-            style={[styles.subtitle, { color: theme.textSecondary }]}
-          >
-            Choose how you'd like to get started
-          </ThemedText>
-        </Animated.View>
-
-        {/* Action Cards */}
-        <View style={styles.cardsContainer}>
-          <PremiumActionCard
-            icon="zap"
-            title="Generate My Demo"
-            description="See your website come to life with AI-powered preview"
-            features={["Instant AI preview", "No commitment", "Takes 2 minutes"]}
-            onPress={() => navigation.navigate("DemoRequest")}
-            variant="primary"
-            delay={200}
-          />
-
-          <PremiumActionCard
-            icon="dollar-sign"
-            title="Get Pricing Estimate"
-            description="Transparent pricing customized for your needs"
-            features={["Real-time pricing", "All features included", "No hidden fees"]}
-            onPress={() => navigation.navigate("Pricing")}
-            variant="secondary"
-            delay={300}
-          />
-        </View>
-
-        {/* Trust indicators */}
-        <Animated.View
-          entering={FadeInUp.delay(500).duration(600)}
-          style={styles.trustSection}
-        >
-          <View style={styles.trustRow}>
-            <View style={styles.trustItem}>
-              <Feather name="shield" size={16} color={BrandColors.purple} />
+          {/* Large gradient hero text */}
+          <View style={styles.heroTextWrap}>
+            <ThemedText type="hero" style={styles.heroLine}>
+              Let's Build
+            </ThemedText>
+            <LinearGradient
+              colors={
+                Gradients.purpleBlue as [string, string, ...string[]]
+              }
+              start={{ x: 0, y: 0 }}
+              end={{ x: 1, y: 0 }}
+              style={styles.heroGradientMask}
+            >
               <ThemedText
-                type="small"
-                style={[styles.trustText, { color: theme.textSecondary }]}
+                type="hero"
+                style={[styles.heroLine, styles.heroGradientText]}
               >
-                No commitment
+                Something
               </ThemedText>
-            </View>
-            <View style={[styles.trustDivider, { backgroundColor: theme.border }]} />
-            <View style={styles.trustItem}>
-              <Feather name="clock" size={16} color={BrandColors.blue} />
-              <ThemedText
-                type="small"
-                style={[styles.trustText, { color: theme.textSecondary }]}
-              >
-                2 min setup
-              </ThemedText>
-            </View>
-            <View style={[styles.trustDivider, { backgroundColor: theme.border }]} />
-            <View style={styles.trustItem}>
-              <Feather name="heart" size={16} color={BrandColors.magenta} />
-              <ThemedText
-                type="small"
-                style={[styles.trustText, { color: theme.textSecondary }]}
-              >
-                100% free
-              </ThemedText>
-            </View>
+            </LinearGradient>
+            <ThemedText type="hero" style={styles.heroLine}>
+              Amazing
+            </ThemedText>
           </View>
         </Animated.View>
 
-        {/* Footer */}
+        {/* ── 2x2 Action Grid ──────────────────────────────── */}
+        <View style={styles.grid}>
+          {ACTIONS.map((action, index) => (
+            <ActionCard key={action.id} action={action} index={index} />
+          ))}
+        </View>
+
+        {/* ── Trust Strip ──────────────────────────────────── */}
         <Animated.View
-          entering={FadeInUp.delay(600).duration(500)}
-          style={styles.footer}
+          entering={FadeInUp.delay(750).duration(600).springify()}
         >
-          <GlassCard intensity="light" style={styles.footerCard}>
-            <View style={styles.footerContent}>
-              <Feather
-                name="message-circle"
-                size={20}
-                color={BrandColors.purple}
-                style={{ marginRight: Spacing.md }}
-              />
-              <View style={{ flex: 1 }}>
-                <ThemedText type="bodyMedium">
-                  Have questions?
-                </ThemedText>
-                <ThemedText
-                  type="small"
-                  style={{ color: theme.textSecondary }}
-                >
-                  We're here to help. Tap to chat with us.
-                </ThemedText>
-              </View>
-              <Feather
-                name="chevron-right"
-                size={20}
-                color={theme.textTertiary}
-              />
+          <GlassCard
+            intensity="light"
+            neonBorder
+            glowColor={BrandColors.cyan}
+            style={styles.trustCard}
+          >
+            <View style={styles.trustRow}>
+              {TRUST_ITEMS.map((label, idx) => (
+                <View key={label} style={styles.trustItem}>
+                  <Feather
+                    name="check-circle"
+                    size={18}
+                    color={BrandColors.cyan}
+                  />
+                  <ThemedText
+                    type="small"
+                    style={[
+                      styles.trustLabel,
+                      { color: theme.textSecondary },
+                    ]}
+                    numberOfLines={1}
+                  >
+                    {label}
+                  </ThemedText>
+                </View>
+              ))}
             </View>
           </GlassCard>
         </Animated.View>
-      </View>
+      </ScrollView>
     </AnimatedBackground>
   );
 }
 
+// ─── Styles ──────────────────────────────────────────────────────────────────
+
 const styles = StyleSheet.create({
-  container: {
+  scrollView: {
     flex: 1,
-    paddingHorizontal: Spacing.lg,
   },
-  header: {
-    alignItems: "center",
+
+  // Hero
+  heroSection: {
     marginBottom: Spacing["3xl"],
   },
-  iconWrapper: {
-    marginBottom: Spacing.xl,
+  badgePillWrap: {
+    alignSelf: "flex-start",
+    marginBottom: Spacing.lg,
   },
-  iconGradient: {
-    width: 72,
-    height: 72,
-    borderRadius: BorderRadius.xl,
+  badgePill: {
+    flexDirection: "row",
     alignItems: "center",
-    justifyContent: "center",
-    ...Shadows.glow,
+    paddingHorizontal: Spacing.lg,
+    paddingVertical: 6,
+    borderRadius: BorderRadius.full,
   },
-  title: {
-    textAlign: "center",
-    marginBottom: Spacing.sm,
+  badgePillText: {
+    color: "#FFFFFF",
+    fontWeight: "700",
+    letterSpacing: 1.2,
+    fontSize: 11,
   },
-  subtitle: {
-    textAlign: "center",
-    maxWidth: 280,
+  heroTextWrap: {
+    gap: 0,
   },
-  cardsContainer: {
-    flex: 1,
-    gap: Spacing.lg,
+  heroLine: {
+    lineHeight: 58,
+  },
+  heroGradientMask: {
+    alignSelf: "flex-start",
+    borderRadius: BorderRadius.xs,
+  },
+  heroGradientText: {
+    color: "#FFFFFF",
+  },
+
+  // Grid
+  grid: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: CARD_GAP,
+    marginBottom: Spacing["2xl"],
+  },
+  cardWrapper: {
+    width: CARD_WIDTH,
   },
   actionCard: {
-    borderRadius: BorderRadius.xl,
-    overflow: "hidden",
+    padding: Spacing.lg,
+    minHeight: 200,
+    justifyContent: "flex-start",
   },
-  actionCardGradient: {
-    padding: Spacing.xl,
-    borderRadius: BorderRadius.xl,
-  },
-  glowOverlay: {
-    ...StyleSheet.absoluteFillObject,
-    borderRadius: BorderRadius.xl,
-  },
-  actionCardHeader: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "flex-start",
-    marginBottom: Spacing.lg,
-  },
-  actionIconContainer: {
+
+  // Card internals
+  iconCircle: {
     width: 56,
     height: 56,
-    borderRadius: BorderRadius.lg,
-    backgroundColor: "rgba(255, 255, 255, 0.2)",
+    borderRadius: 28,
     alignItems: "center",
     justifyContent: "center",
+    marginBottom: Spacing.md,
+    ...Shadows.medium,
   },
-  actionArrow: {
-    width: 36,
-    height: 36,
-    borderRadius: BorderRadius.full,
-    backgroundColor: "rgba(255, 255, 255, 0.15)",
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  actionTitle: {
-    color: "#FFFFFF",
+  cardTitle: {
     marginBottom: Spacing.xs,
   },
-  actionDescription: {
-    color: "rgba(255, 255, 255, 0.85)",
-    marginBottom: Spacing.lg,
+  cardDescription: {
+    lineHeight: 18,
+    marginBottom: Spacing.md,
   },
-  actionFeatures: {
-    gap: Spacing.xs,
-  },
-  featureItem: {
+  exploreRow: {
     flexDirection: "row",
     alignItems: "center",
+    gap: Spacing.xs,
+    marginTop: "auto",
   },
-  featureText: {
-    color: "rgba(255, 255, 255, 0.8)",
+  exploreText: {
+    fontWeight: "700",
   },
-  trustSection: {
-    marginTop: Spacing.xl,
-    marginBottom: Spacing.xl,
+
+  // Trust strip
+  trustCard: {
+    paddingVertical: Spacing.lg,
+    paddingHorizontal: Spacing.md,
   },
   trustRow: {
     flexDirection: "row",
     alignItems: "center",
-    justifyContent: "center",
+    justifyContent: "space-between",
   },
   trustItem: {
     flexDirection: "row",
     alignItems: "center",
-    paddingHorizontal: Spacing.md,
+    gap: Spacing.sm,
+    flex: 1,
+    justifyContent: "center",
   },
-  trustText: {
-    marginLeft: Spacing.xs,
-  },
-  trustDivider: {
-    width: 1,
-    height: 16,
-  },
-  footer: {
-    paddingBottom: Spacing.lg,
-  },
-  footerCard: {
-    padding: 0,
-  },
-  footerContent: {
-    flexDirection: "row",
-    alignItems: "center",
-    padding: Spacing.lg,
+  trustLabel: {
+    fontWeight: "600",
+    fontSize: 12,
   },
 });

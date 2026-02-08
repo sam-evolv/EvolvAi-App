@@ -1,13 +1,16 @@
-import React from "react";
-import { StyleSheet, Pressable, ViewStyle, ActivityIndicator } from "react-native";
+import React, { useEffect } from "react";
+import { StyleSheet, Pressable, ViewStyle, ActivityIndicator, View } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import { Feather } from "@expo/vector-icons";
 import Animated, {
   useAnimatedStyle,
   useSharedValue,
   withSpring,
-  interpolateColor,
-  useDerivedValue,
+  withRepeat,
+  withTiming,
+  withDelay,
+  Easing,
+  interpolate,
 } from "react-native-reanimated";
 import * as Haptics from "expo-haptics";
 
@@ -35,7 +38,6 @@ interface GradientButtonProps {
 }
 
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
-const AnimatedLinearGradient = Animated.createAnimatedComponent(LinearGradient);
 
 export function GradientButton({
   children,
@@ -50,20 +52,36 @@ export function GradientButton({
   fullWidth = false,
 }: GradientButtonProps) {
   const scale = useSharedValue(1);
-  const pressed = useSharedValue(0);
+  const shimmerX = useSharedValue(-1);
 
   const isDisabled = disabled || loading;
 
+  // Continuous shimmer sweep for primary buttons
+  useEffect(() => {
+    if (variant === "primary" && !isDisabled) {
+      shimmerX.value = -1;
+      shimmerX.value = withDelay(
+        800,
+        withRepeat(
+          withTiming(1, {
+            duration: 2200,
+            easing: Easing.inOut(Easing.ease),
+          }),
+          -1,
+          false
+        )
+      );
+    }
+  }, [variant, isDisabled]);
+
   const handlePressIn = () => {
     if (isDisabled) return;
-    scale.value = withSpring(0.96, AnimationConfig.springResponsive);
-    pressed.value = withSpring(1, AnimationConfig.springResponsive);
+    scale.value = withSpring(0.95, AnimationConfig.springResponsive);
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
   };
 
   const handlePressOut = () => {
-    scale.value = withSpring(1, AnimationConfig.springResponsive);
-    pressed.value = withSpring(0, AnimationConfig.springResponsive);
+    scale.value = withSpring(1, AnimationConfig.springBouncy);
   };
 
   const handlePress = () => {
@@ -77,6 +95,17 @@ export function GradientButton({
     opacity: isDisabled ? 0.5 : 1,
   }));
 
+  const shimmerStyle = useAnimatedStyle(() => {
+    const translateX = interpolate(
+      shimmerX.value,
+      [-1, 0, 1],
+      [-250, 0, 250]
+    );
+    return {
+      transform: [{ translateX }, { skewX: "-20deg" }],
+    };
+  });
+
   const gradientColors =
     variant === "primary"
       ? Gradients.primaryButton
@@ -86,26 +115,34 @@ export function GradientButton({
 
   const sizeStyles = {
     small: {
-      height: 40,
+      height: 44,
       paddingHorizontal: Spacing.lg,
       fontSize: 14,
       iconSize: 16,
+      borderRadius: BorderRadius.sm,
     },
     medium: {
       height: Spacing.buttonHeight,
       paddingHorizontal: Spacing.xl,
       fontSize: 16,
       iconSize: 18,
+      borderRadius: BorderRadius.md,
     },
     large: {
       height: Spacing.buttonHeightLarge,
       paddingHorizontal: Spacing["2xl"],
-      fontSize: 18,
+      fontSize: 17,
       iconSize: 20,
+      borderRadius: BorderRadius.lg,
     },
   }[size];
 
-  const shadowStyle = variant === "primary" ? Shadows.glow : variant === "secondary" ? Shadows.blueGlow : {};
+  const shadowStyle =
+    variant === "primary"
+      ? Shadows.glow
+      : variant === "secondary"
+      ? Shadows.blueGlow
+      : {};
 
   return (
     <AnimatedPressable
@@ -116,6 +153,7 @@ export function GradientButton({
       style={[
         styles.container,
         shadowStyle,
+        { borderRadius: sizeStyles.borderRadius },
         animatedContainerStyle,
         fullWidth && styles.fullWidth,
         style,
@@ -130,20 +168,41 @@ export function GradientButton({
           {
             height: sizeStyles.height,
             paddingHorizontal: sizeStyles.paddingHorizontal,
-            borderRadius: BorderRadius.md,
+            borderRadius: sizeStyles.borderRadius,
           },
-          variant === "outline" && styles.outline,
+          variant === "outline" && [
+            styles.outline,
+            { borderRadius: sizeStyles.borderRadius },
+          ],
         ]}
       >
+        {/* Wider, more visible shimmer */}
+        {variant === "primary" && !isDisabled && (
+          <Animated.View style={[styles.shimmerContainer, shimmerStyle]}>
+            <LinearGradient
+              colors={[
+                "transparent",
+                "rgba(255, 255, 255, 0.08)",
+                "rgba(255, 255, 255, 0.2)",
+                "rgba(255, 255, 255, 0.08)",
+                "transparent",
+              ]}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 1, y: 0 }}
+              style={styles.shimmerGradient}
+            />
+          </Animated.View>
+        )}
+
         {loading ? (
           <ActivityIndicator color="#FFFFFF" size="small" />
         ) : (
-          <>
+          <View style={styles.contentRow}>
             {icon && iconPosition === "left" && (
               <Feather
                 name={icon}
                 size={sizeStyles.iconSize}
-                color="#FFFFFF"
+                color={variant === "outline" ? BrandColors.purple : "#FFFFFF"}
                 style={styles.iconLeft}
               />
             )}
@@ -152,7 +211,8 @@ export function GradientButton({
                 styles.text,
                 {
                   fontSize: sizeStyles.fontSize,
-                  color: variant === "outline" ? BrandColors.purple : "#FFFFFF",
+                  color:
+                    variant === "outline" ? BrandColors.purple : "#FFFFFF",
                 },
               ]}
             >
@@ -166,7 +226,7 @@ export function GradientButton({
                 style={styles.iconRight}
               />
             )}
-          </>
+          </View>
         )}
       </LinearGradient>
     </AnimatedPressable>
@@ -175,13 +235,18 @@ export function GradientButton({
 
 const styles = StyleSheet.create({
   container: {
-    borderRadius: BorderRadius.md,
     overflow: "hidden",
   },
   fullWidth: {
     width: "100%",
   },
   gradient: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    overflow: "hidden",
+  },
+  contentRow: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
@@ -192,7 +257,7 @@ const styles = StyleSheet.create({
     backgroundColor: "transparent",
   },
   text: {
-    fontWeight: "600",
+    fontWeight: "700",
     letterSpacing: 0.3,
   },
   iconLeft: {
@@ -200,5 +265,13 @@ const styles = StyleSheet.create({
   },
   iconRight: {
     marginLeft: Spacing.sm,
+  },
+  shimmerContainer: {
+    ...StyleSheet.absoluteFillObject,
+    overflow: "hidden",
+  },
+  shimmerGradient: {
+    width: 120,
+    height: "100%",
   },
 });
